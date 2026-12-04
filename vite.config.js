@@ -35,7 +35,11 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [devApi()],
     // three.js is one lazy chunk loaded after first paint, so its size is expected
-    build: { target: 'es2020', assetsInlineLimit: 0, chunkSizeWarningLimit: 700 },
+    build: {
+      target: 'es2020', assetsInlineLimit: 0, chunkSizeWarningLimit: 700,
+      // the landing page plus the Terms and Privacy pages
+      rollupOptions: { input: { main: 'index.html', terms: 'terms.html', privacy: 'privacy.html' } },
+    },
     server: { port: 5173 },
   };
 });

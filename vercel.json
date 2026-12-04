@@ -3,6 +3,7 @@
   "framework": "vite",
   "buildCommand": "vite build",
   "outputDirectory": "dist",
+  "cleanUrls": true,
   "functions": {
     "api/waitlist.js": { "maxDuration": 20 }
   },

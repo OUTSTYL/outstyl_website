@@ -1,0 +1,52 @@
+/* Terms and Privacy pages: plain reading layout in the site's theme. */
+:root {
+  --bg: #f2f0ee;
+  --ink: #121212;
+  --pink-1: #b5006a;
+  --muted: #5c5a58;
+  --line: rgba(18, 18, 18, 0.1);
+  --f-display: 'Clash Display', 'Satoshi', system-ui, sans-serif;
+  --f-body: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --gutter: clamp(20px, 4vw, 40px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 17px;
+  line-height: 1.65;
+}
+a { color: var(--pink-1); }
+
+.legal-bar { border-bottom: 1px solid var(--line); }
+.legal-bar__in, .legal, .legal-foot__in {
+  max-width: 760px;
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+.legal-bar__in { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; }
+.legal-bar img { height: 26px; width: auto; display: block; }
+.legal-bar nav { display: flex; gap: 18px; font-size: 15px; }
+.legal-bar nav a { color: var(--ink); text-decoration: none; }
+.legal-bar nav a[aria-current='page'] { color: var(--pink-1); font-weight: 700; }
+
+.legal { padding-top: 48px; padding-bottom: 64px; }
+.legal h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(32px, 5vw, 44px); line-height: 1.1; margin: 0 0 8px; }
+.legal .updated { color: var(--muted); margin: 0 0 32px; }
+.legal h2 { font-family: var(--f-display); font-weight: 600; font-size: 22px; margin: 40px 0 8px; }
+.legal p, .legal li { margin: 0 0 12px; }
+.legal ul { padding-left: 22px; margin: 0 0 12px; }
+
+.legal .table-wrap { overflow-x: auto; margin: 8px 0 20px; }
+.legal table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; background: #fff; border-radius: 12px; overflow: hidden; }
+.legal th, .legal td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.legal th { font-weight: 700; background: rgba(18, 18, 18, 0.04); }
+.legal tr:last-child td { border-bottom: 0; }
+
+.legal-foot { border-top: 1px solid var(--line); }
+.legal-foot__in { padding-top: 24px; padding-bottom: 32px; font-size: 14px; color: var(--muted); }
