@@ -40,7 +40,7 @@ a { color: var(--pink-1); }
 .legal .updated { color: var(--muted); margin: 0 0 32px; }
 .legal h2 { font-family: var(--f-display); font-weight: 600; font-size: 22px; margin: 40px 0 8px; }
 .legal p, .legal li { margin: 0 0 12px; }
-.legal ul { padding-left: 22px; margin: 0 0 12px; }
+.legal ul, .legal ol { padding-left: 22px; margin: 0 0 12px; }
 
 .legal .table-wrap { overflow-x: auto; margin: 8px 0 20px; }
 .legal table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; background: #fff; border-radius: 12px; overflow: hidden; }
