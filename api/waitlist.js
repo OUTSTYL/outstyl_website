@@ -1,8 +1,10 @@
 // POST /api/waitlist  (Vercel serverless function)
 //
-// Emails each waitlist sign-up to the team.
+// Emails each waitlist sign-up to the team and adds it to a Google Sheet.
+// The sign-up counts as saved if either one works.
 //   1. Zoho Mail SMTP  -> WAITLIST_TO           (default developer@outstyl.in)
 //   2. if Zoho fails, Gmail SMTP -> WAITLIST_FALLBACK_TO  (default outstyyl@gmail.com)
+//   3. at the same time, a row in the Google Sheet through google/waitlist-sheet.gs
 //
 // Set these in Vercel → Project → Settings → Environment Variables (never in code):
 //   ZOHO_SMTP_USER       developer@outstyl.in
@@ -11,6 +13,8 @@
 //   GMAIL_USER           outstyyl@gmail.com
 //   GMAIL_APP_PASSWORD   a Google app password (needs 2-step verification on)
 //   WAITLIST_TO / WAITLIST_FALLBACK_TO   optional overrides
+//   WAITLIST_SHEET_URL     the Apps Script web app URL (ends in /exec)
+//   WAITLIST_SHEET_SECRET  the secret its setup() printed
 import nodemailer from 'nodemailer';
 
 const GENDERS = new Set(['Female', 'Male', 'Non-binary', 'Prefer not to say']);
@@ -63,6 +67,31 @@ async function sendVia(transportOpts, from, to, mail, replyTo) {
   await t.sendMail({ from: `"OutStyl Waitlist" <${from}>`, to, replyTo, ...mail });
 }
 
+// Apps Script answers 200 even when it fails, so only its own { ok: true } counts.
+async function addToSheet(url, secret, d, meta) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ secret, ...d, ...meta }),
+    signal: AbortSignal.timeout(10000),
+  });
+  const out = await r.json().catch(() => null);
+  if (!out?.ok) throw new Error(out?.error || `unexpected answer (HTTP ${r.status})`);
+}
+
+async function sendFirstThatWorks(attempts) {
+  for (const a of attempts) {
+    try {
+      await a.run();
+      console.log(`[waitlist] sent via ${a.name}`);
+      return true;
+    } catch (err) {
+      console.error(`[waitlist] ${a.name} failed:`, err?.message || err);
+    }
+  }
+  return false;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -83,7 +112,8 @@ export default async function handler(req, res) {
   if (Object.keys(errors).length) return res.status(400).json({ ok: false, errors, error: 'Please check the highlighted fields.' });
 
   const env = process.env;
-  const mail = message(data, { when: new Date().toISOString(), page: clean(req.headers.referer || 'outstyl.in', 200) });
+  const meta = { when: new Date().toISOString(), page: clean(req.headers.referer || 'outstyl.in', 200) };
+  const mail = message(data, meta);
   const attempts = [];
 
   if (env.ZOHO_SMTP_USER && env.ZOHO_SMTP_PASS) {
@@ -105,19 +135,17 @@ export default async function handler(req, res) {
     });
   }
 
-  if (!attempts.length) {
-    console.error('[waitlist] no mail account is configured (set ZOHO_SMTP_* or GMAIL_* env vars)');
+  const hasSheet = Boolean(env.WAITLIST_SHEET_URL && env.WAITLIST_SHEET_SECRET);
+  if (!attempts.length && !hasSheet) {
+    console.error('[waitlist] nothing is configured (set ZOHO_SMTP_*, GMAIL_* or WAITLIST_SHEET_* env vars)');
     return res.status(500).json({ ok: false, error: 'Sign-ups are not open yet. Please try again soon.' });
   }
 
-  for (const a of attempts) {
-    try {
-      await a.run();
-      console.log(`[waitlist] sent via ${a.name}`);
-      return res.status(200).json({ ok: true });
-    } catch (err) {
-      console.error(`[waitlist] ${a.name} failed:`, err?.message || err);
-    }
-  }
+  const toSheet = { name: 'sheet', run: () => addToSheet(env.WAITLIST_SHEET_URL, env.WAITLIST_SHEET_SECRET, data, meta) };
+  const [mailed, inSheet] = await Promise.all([
+    sendFirstThatWorks(attempts),
+    sendFirstThatWorks(hasSheet ? [toSheet] : []),
+  ]);
+  if (mailed || inSheet) return res.status(200).json({ ok: true });
   return res.status(502).json({ ok: false, error: 'We could not save your spot just now. Please try again in a minute.' });
 }
