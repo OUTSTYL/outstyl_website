@@ -2,6 +2,7 @@
 
 The outstyl.in landing page, rebuilt with the same theme, copy and media, plus 3D layers:
 a live Three.js hero (satin ribbon, brand ring, pearls), a 3D phone with a swipe deck,
+a 3D delivery scooter that rides in (`src/scooter.js`), a 60 minute route driven by scroll,
 tilt-and-glare feature cards, extruded step numbers,
 and try-on looks you can turn or drag from front to back.
 

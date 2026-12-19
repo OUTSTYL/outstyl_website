@@ -1,5 +1,7 @@
 import './style.css';
 
+window.outstylReady = true; // index.html shows everything if this never runs
+
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,7 +18,7 @@ $$('[data-socials]').forEach((el) => {
 });
 
 /* ---------------- marquee ---------------- */
-const WORDS = ['Fashion that learns you', 'Agentic style learning', '3D virtual try on', 'AI fit & size predictor', 'Swipe discovery', 'Curated daily looks', 'Never the wrong size'];
+const WORDS = ['Delivered in 60 minutes', 'Picked for you', 'Instant return', 'Your size, predicted', 'Instant refund', 'Virtual try on', 'From stores near you'];
 $$('[data-marquee]').forEach((el, i) => {
   const words = i % 2 ? WORDS : [...WORDS].reverse();
   const row = words.map((w) => `<span>${w}</span>`).join('');
@@ -55,14 +57,15 @@ setTimeout(ready, 700); // never wait on a slow font
 /* ---------------- reveal on arrival (heads, cards, steps) ---------------- */
 const revealIO = new IntersectionObserver((entries) => {
   entries.forEach((en) => {
-    if (!en.isIntersecting) return;
+    // also show what a jump link or a fast scroll has already passed
+    if (!en.isIntersecting && en.boundingClientRect.top > 0) return;
     const el = en.target;
     const sibs = $$(':scope > [data-reveal]', el.parentElement);
     el.style.setProperty('--rd', `${Math.max(0, sibs.indexOf(el)) * 90}ms`);
     el.classList.add('is-in');
     revealIO.unobserve(el);
   });
-}, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+}, { rootMargin: '0px 0px 8% 0px' }); // starts just before it is on screen, so no empty gaps
 $$('[data-reveal]').forEach((el) => (reduced ? el.classList.add('is-in') : revealIO.observe(el)));
 
 /* ---------------- swipe deck ---------------- */
@@ -168,11 +171,31 @@ if (!reduced && finePointer) {
   formcard.addEventListener('pointerleave', () => { formcard.style.setProperty('--rx', '0deg'); formcard.style.setProperty('--ry', '0deg'); });
 }
 
+/* ---------------- the 60 minute route: scrolling rides the scooter from store to door ---------------- */
+const route = $('#route');
+const clock = $('[data-clock]');
+const left = $('[data-left]');
+const stops = $$('.stop', route);
+const setRoute = (p) => {
+  const min = Math.round(p * 60);
+  route.style.setProperty('--p', p.toFixed(4));
+  clock.textContent = min === 60 ? '8:00' : `7:${String(min).padStart(2, '0')}`;
+  left.textContent = min === 60 ? 'Delivered' : `${60 - min} min to go`;
+  stops.forEach((s, i) => s.classList.toggle('is-done', p >= i / (stops.length - 1) - 0.02));
+};
+const rideRoute = () => {
+  const r = route.getBoundingClientRect();
+  // starts as the panel comes up from the bottom, arrives while it is still fully in view
+  setRoute(Math.min(1, Math.max(0, (innerHeight * 0.72 - r.top) / (innerHeight * 0.62))));
+};
+setRoute(1); // without scrolling effects the rider has already arrived
+
 /* ---------------- scroll-linked depth: feature photos ---------------- */
 const mediaImgs = $$('.fcard__media img');
 let ticking = false;
 const onScroll = () => {
   ticking = false;
+  rideRoute();
   const vh = innerHeight;
   mediaImgs.forEach((img) => {
     const r = img.parentElement.getBoundingClientRect();
@@ -293,22 +316,21 @@ form.addEventListener('submit', async (ev) => {
 });
 
 /* ---------------- 3D hero scene (loaded after first paint) ---------------- */
-const canvas = $('#hero-gl');
+const canvas = $('#hero-gl'); // in front of the phone: the scooter
+const backCanvas = $('#hero-back'); // behind it: ribbon, ring and pearls
 // stacked layouts: the 3D layer covers only the phone's area, never the copy above it
 const stage = $('.hero__stage');
 const placeCanvas = () => {
-  if (innerWidth <= 1080) {
-    const top = stage.offsetTop - 40;
-    canvas.style.top = `${top}px`;
-    canvas.style.height = `${hero.offsetHeight - top}px`;
-  } else {
-    canvas.style.top = '';
-    canvas.style.height = '';
-  }
+  const stacked = innerWidth <= 900;
+  const top = stage.offsetTop - 30; // headroom for the rider's helmet
+  [canvas, backCanvas].forEach((c) => {
+    c.style.top = stacked ? `${top}px` : '';
+    c.style.height = stacked ? `${hero.offsetHeight - top}px` : '';
+  });
 };
 placeCanvas();
 addEventListener('resize', placeCanvas);
 addEventListener('load', placeCanvas);
 document.fonts?.ready.then(placeCanvas);
-const loadGL = () => import('./hero3d.js').then((m) => m.mountHero(canvas, { reduced })).catch(() => {});
+const loadGL = () => import('./hero3d.js').then((m) => m.mountHero(canvas, { back: backCanvas, phone, reduced })).catch(() => {});
 ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(loadGL, { timeout: 1500 });

@@ -1,7 +1,7 @@
 {
-  "name": "OutStyl · Fashion That Learns You",
+  "name": "OutStyl · Personalised fashion, delivered in 60 minutes",
   "short_name": "OutStyl",
-  "description": "The agentic AI stylist that learns your taste, predicts your size and lets you try on every look virtually.",
+  "description": "Personalised fashion, delivered in 60 minutes with instant return and instant refund.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
