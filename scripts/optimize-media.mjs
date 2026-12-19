@@ -80,11 +80,6 @@ for (const [file, size] of [['favicon-32.png', 32], ['favicon-48.png', 48], ['fa
 await sharp(join(SRC, 'logo-v2.png')).resize(512, 512).png().toFile(join(OUT, 'logo-square.png'));
 console.log('icons');
 
-// Videos and favicon are copied as they are.
-for (const f of ['tryon-1.mp4', 'tryon-2.mp4']) copyFileSync(join(SRC, f), join(OUT, f));
+// The favicon is copied as it is.
 copyFileSync(join(SRC, 'favicon.svg'), 'public/favicon.svg');
-
-// Video posters: the first look photos keep the frames from ever showing empty.
-await sharp(join(SRC, 'urban-front.jpeg')).resize(1280, 720, { fit: 'cover', position: 'top' }).webp({ quality: 70 }).toFile(join(OUT, 'tryon-1-poster.webp'));
-await sharp(join(SRC, 'street-front.jpeg')).resize(1280, 720, { fit: 'cover', position: 'top' }).webp({ quality: 70 }).toFile(join(OUT, 'tryon-2-poster.webp'));
 console.log('done');

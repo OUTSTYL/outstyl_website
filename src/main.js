@@ -4,7 +4,6 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* ---------------- socials ---------------- */
 const SOCIALS = [
@@ -169,10 +168,8 @@ if (!reduced && finePointer) {
   formcard.addEventListener('pointerleave', () => { formcard.style.setProperty('--rx', '0deg'); formcard.style.setProperty('--ry', '0deg'); });
 }
 
-/* ---------------- scroll-linked depth: feature photos + films ---------------- */
+/* ---------------- scroll-linked depth: feature photos ---------------- */
 const mediaImgs = $$('.fcard__media img');
-const films = $('#films');
-const filmEls = $$('.film', films);
 let ticking = false;
 const onScroll = () => {
   ticking = false;
@@ -183,33 +180,12 @@ const onScroll = () => {
     const p = (r.top + r.height / 2) / (vh + r.height); // 0..1 as it passes
     img.style.setProperty('--py', `${(p - 0.5) * -14 - 6}%`);
   });
-  const fr = films.getBoundingClientRect();
-  if (fr.bottom > 0 && fr.top < vh) {
-    // the two frames open like a book and settle flat by the time they are centred
-    const p = clamp(1 - (fr.top + fr.height * 0.35) / vh, 0, 1);
-    const k = 1 - p;
-    filmEls.forEach((f, i) => {
-      f.style.setProperty('--frx', `${k * 16}deg`);
-      f.style.setProperty('--fry', `${(i ? -1 : 1) * k * 18}deg`);
-      f.style.setProperty('--fz', `${k * -80}px`);
-    });
-  }
 };
 if (!reduced) {
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', onScroll);
   onScroll();
 }
-
-/* ---------------- videos play only while on screen ---------------- */
-const vidIO = new IntersectionObserver((entries) => {
-  entries.forEach((en) => {
-    const v = en.target;
-    if (en.isIntersecting) { v.preload = 'auto'; reduced ? null : v.play().catch(() => {}); }
-    else v.pause();
-  });
-}, { threshold: 0.25 });
-$$('video').forEach((v) => vidIO.observe(v));
 
 /* ---------------- looks: turn front to back, drag to spin ---------------- */
 $$('.look').forEach((look) => {

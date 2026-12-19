@@ -2,7 +2,7 @@
 
 The outstyl.in landing page, rebuilt with the same theme, copy and media, plus 3D layers:
 a live Three.js hero (satin ribbon, brand ring, pearls), a 3D phone with a swipe deck,
-tilt-and-glare feature cards, extruded step numbers, films that open like a book on scroll,
+tilt-and-glare feature cards, extruded step numbers,
 and try-on looks you can turn or drag from front to back.
 
 **Stack:** Vite + plain JavaScript + Three.js (static site), one Vercel serverless function
@@ -68,4 +68,4 @@ is missing.
 ## Media
 
 Originals live in `media-src/` (kept out of git). `npm run media` rebuilds the web-sized
-WebP files in `public/media/`. Run it after replacing any photo or video.
+WebP files in `public/media/`. Run it after replacing any photo.
